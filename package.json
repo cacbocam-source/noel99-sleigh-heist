@@ -5,7 +5,8 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node build.cjs",
-    "test": "node tests/discovery.cjs && node tests/stats.mjs && node tests/game.cjs"
+    "verify": "npm run build && npm test",
+    "test": "node tests/privacy.cjs && node tests/discovery.cjs && node tests/stats.mjs && node tests/game.cjs"
   },
   "dependencies": { "@netlify/blobs": "11.1.1" }
 }

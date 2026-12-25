@@ -23,7 +23,6 @@
 #box-mini {width:24%;max-width:110px;transform:rotate(-5deg);box-shadow:0 4px 8px #0009}
 .imprint {font-size:11px;letter-spacing:.23em;color:#8de4de}
 .vanity h2{color:#ffe396;font:bold clamp(16px,4vw,24px) Georgia,serif;margin:8px 0 4px}
-.vanity a {display:block;color:#a6dcff;padding:7px 0;font-size:clamp(11px,3vw,14px)}
 .vanity div{font-size:clamp(12px,3vw,15px)}
 .notes{padding:0 20px 10px;font:15px/1.5 system-ui,sans-serif;color:#e1ebf6}
 .notes h3{font:bold 14px monospace;color:#ffda7d;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 6px}

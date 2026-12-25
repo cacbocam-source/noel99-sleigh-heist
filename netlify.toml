@@ -1,6 +1,9 @@
 [build]
-  command = "npm run build && npm test"
+  command = "npm run verify"
   publish = "public"
+
+# Netlify cancels a build when this command exits 0. Build on missing refs or errors.
+  ignore = '''test "$CONTEXT" = production && test -n "$CACHED_COMMIT_REF" && test -n "$COMMIT_REF" && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ':(exclude)README.md' ':(exclude)docs/**' ':(exclude)tests/**' ':(exclude).gitignore' '''
 
 [build.environment]
   NODE_VERSION = "22"

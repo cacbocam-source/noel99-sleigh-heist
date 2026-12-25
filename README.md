@@ -6,7 +6,7 @@
 
 It’s 11:45 on Christmas Eve. Sneak past flashlight patrols, bake cookies, round up the reindeer and reach Santa’s rooftop sleigh. This single-player, 8-bit Christmas adventure has five pixel-art areas and 900 possible patrol seeds. Play in a mobile or desktop browser without signing in.
 
-Open **Credits** on the start or victory screen for the developer’s note, music credits, contact information and privacy details.
+Open **Credits** on the start or victory screen for the developer’s note, music credits and privacy details.
 
 The illustrated cartridge cover stays up for seven seconds. Seven pixel presents light up, then the gift opens into a starfield and the flight takes you to the menu. Tap **Skip intro** or press Escape, Enter or Space to go directly to the briefing. If your browser asks, tap **Open with music** to start the countdown and orchestra together. **Silent intro** plays just the animation. The game timer and chiptune start when you choose Play. Reduced motion keeps the wrapping countdown and replaces the flight with a fade.
 
@@ -36,13 +36,20 @@ Use Node.js 22 or later. Building the offline game alone takes only Node. The Ne
 
 ```sh
 npm ci
-npm run build
-npm test
+npm run verify
 ```
 
 Edit the sources in `src/` and rebuild. The generated `public/index.html` opens offline. The game uses a single animation loop. The opening in `intro.js` uses original artwork embedded from `cover.webp`, with the progress sprites in `markers.js` and the animated box in `gift.js`. Travel, patrols and weather are in `travel.js`, room graphics in `interiors.js` and `winter.js`, and the flight console in `sleigh.js`. The Node tests run all 900 seeds with a simulated browser and verify movement, capture, both escapes, early boarding, flight, replay and audio controls.
 
 Netlify builds from `main`, tests before publishing and serves static files from `public/` plus the functions in `netlify/functions/`. Anyone with the link can play. Best times stay in the browser.
+
+## Hosting and emergency controls
+
+Keep the game alone on a Netlify Free team, with no payment method, paid upgrades or add-ons. If the team runs out of monthly credits, let it pause until renewal. The offline file still works. Keep private contact details out of the repository, including commit metadata. Use a GitHub-provided no-reply address for Git.
+
+Run the checks above before pushing. Bundle related changes into a single release. Use a pull request and a deploy preview for visual checks. On production, documentation and test-only edits skip the publish step when Netlify can compare with its cached revision. All deployable changes must pass the build, privacy scan and tests before publication.
+
+To temporarily take the game offline, open this project in Netlify, choose **Project configuration → Project → Danger zone → Disable project**, then confirm. Choose **Enable project** in the same panel to bring it back. Disabling preserves project settings and Git history. It cannot recall offline copies. Do not delete the project.
 
 ## Private play statistics
 
