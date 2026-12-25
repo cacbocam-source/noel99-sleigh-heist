@@ -2,7 +2,7 @@
 
 [Play on Netlify](https://noel99-sleigh-heist.netlify.app/)
 
-The illustrated cartridge cover stays up for seven seconds. Seven pixel presents light up, then the gift opens into a starfield and the flight takes you to the menu. Tap **Skip intro** or press Escape, Enter or Space to go directly to the briefing. The game timer and music start when you choose Play. Reduced motion keeps the wrapping countdown and replaces the flight with a fade.
+The illustrated cartridge cover stays up for seven seconds. Seven pixel presents light up, then the gift opens into a starfield and the flight takes you to the menu. Tap **Skip intro** or press Escape, Enter or Space to go directly to the briefing. If your browser asks, tap **Open with music** to start the countdown and orchestra together. **Silent intro** plays just the animation. The game timer and chiptune start when you choose Play. Reduced motion keeps the wrapping countdown and replaces the flight with a fade.
 
 Turn your phone sideways. Walk through marked exits with the directional pad, arrow keys or WASD. Tap A or press E or Space to interact. Use B, F or Shift to throw snowballs or carrots.
 
@@ -20,7 +20,9 @@ The sleigh radar is a fictional local simulation inspired by holiday tracking di
 
 ## Sound
 
-The music switch controls an 8-bit rendering of the public-domain refrain of James Lord Pierpont’s **Jingle Bells**, using MIDI note numbers and a pulse-wave instrument. The historical reference is *College Songs*, edited by Henry Randall Waite, Boston, Oliver Ditson, 1887, p. 70, identified in [Theatre Survey, note 72](https://doi.org/10.1017/S0040557417000291). No recording or external music service is used. SFX is independent.
+The opening uses the first phrase of [Joy to the World, no. 1 in the 1915 hymnal](https://hymnary.org/hymn/JW1915/1), rendered with orchestral instrument samples. The 12-second stereo MP3 is embedded in the build. The opening switch mutes only the orchestra. Skipping stops playback, and backgrounding pauses the opening.
+
+The in-game music switch controls an 8-bit rendering of the public-domain refrain of James Lord Pierpont’s **Jingle Bells**, using MIDI note numbers and a pulse-wave instrument. The historical reference is *College Songs*, edited by Henry Randall Waite, Boston, Oliver Ditson, 1887, p. 70, identified in [Theatre Survey, note 72](https://doi.org/10.1017/S0040557417000291). No recording or external music service is used. SFX is independent.
 
 ## Build and test
 

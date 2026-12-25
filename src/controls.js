@@ -42,6 +42,15 @@ window.addEventListener("keydown", e => {
   const k = e.key;
   const activate = k === "Enter" || k === " ";
   if (intro.active) {
+    if(activate && e.target.tagName==='BUTTON'){
+      if(e.repeat)e.preventDefault();
+      return;
+    }
+    if(activate && intro.music.waiting){
+      e.preventDefault();
+      if(!e.repeat)intro.music.unlock();
+      return;
+    }
     if (activate || k === "Escape") {
       e.preventDefault();
       if (!e.repeat) intro.finish();

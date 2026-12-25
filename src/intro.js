@@ -3,6 +3,7 @@ const intro = (() => {
   const byId = id => document.getElementById(id);
   const layer = byId('intro'), wrap = byId('wrapping'), art = byId('packaging');
   const sky = byId('stars'), markers = byId('parcels'), cover = byId('cover');
+  const music = openingMusic();
   const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const clamp = n => Math.max(0,Math.min(1,n));
   const ease = n => { const x=clamp(n); return x*x*(3-2*x); };
@@ -59,6 +60,7 @@ const intro = (() => {
   function finish(){
     if (!active) return;
     active=false;
+    music.stop();
     layer.hidden=true;
     startOverlay.style.transform='';
     byId('game').removeAttribute('inert');
@@ -90,11 +92,17 @@ const intro = (() => {
   }
   function frame(now) {
     if(!active || !cover.complete)return;
+    if(!cover.naturalWidth){finish();return;}
+    if(!music.ready()){
+      previous=null;
+      skyway(...surface(sky),-7,true);
+      return;
+    }
     // Start when the inline artwork is available. Never charge background time.
     if(previous!==null) time+=Math.max(0,now-previous);
     previous=now;
     const t=(time-coverMs)/1000, reduce=!!motion?.matches;
-    if(t>=5 || !cover.naturalWidth){finish();return;}
+    if(t>=5){finish();return;}
     const [c,w,h]=surface(sky);
     skyway(c,w,h,t,reduce);
     if(t<0) showCover(time/coverMs,reduce);
@@ -102,5 +110,5 @@ const intro = (() => {
   }
   byId('skip').addEventListener('click',finish);
   document.addEventListener('visibilitychange',()=>{previous=null;});
-  return {get active(){return active;},finish,frame};
+  return {get active(){return active;},finish,frame,music};
 })();

@@ -79,6 +79,56 @@ for (const skip of ['Enter',' ','Escape','button','reduce']){
   else freshWindow.fire('keydown',{key:skip,target:freshDoc.body});
   assert(!copy.read().intro.active && nodes.intro.hidden && !copy.read().running);
 }
+// Exercise the actual media element integration before the gameplay simulations.
+const embedded=html.match(/id="overture"[^>]*src="data:audio\/mpeg;base64,([^"]+)"/);
+assert(embedded && Buffer.from(embedded[1],'base64').length>200000);
+for(const policy of ['auto','tap','quiet','error','late','keyboard']){
+  const nodes={}, doc={...document,...el(),hidden:false,getElementById:id=>nodes[id]??=el({},id)};
+  const keyboard=el();
+  let next,resolveLate,plays=0,playing=false;
+  const copy={...runtime,window:keyboard,document:doc,requestAnimationFrame:fn=>next=fn};
+  vm.runInNewContext(source,copy);
+  Object.assign(nodes.cover,{complete:true,naturalWidth:960});
+  for(const id of ['parcels','stars'])Object.assign(nodes[id],{clientWidth:330,clientHeight:300});
+  nodes.overture.play=()=>({then(ok,fail){
+    plays++;
+    if(policy==='error')return fail({name:'NotSupportedError'});
+    if(policy==='late'){resolveLate=ok;return;}
+    if(plays===1 && policy!=='auto')return fail({name:'NotAllowedError'});
+    playing=true;
+    ok();
+  }});
+  nodes.overture.pause=()=>{playing=false};
+  next(0);
+  if(policy==='late'){
+    nodes.skip.click();resolveLate();next(10);
+    assert(!playing && nodes.intro.hidden && nodes['opening-mute'].hidden);
+    continue;
+  }
+  if(['tap','quiet','keyboard'].includes(policy)){
+    next(16000);
+    assert(!nodes['open-options'].hidden && !playing && copy.read().intro.active);
+    if(policy==='keyboard')keyboard.fire('keydown',{key:'Enter',target:doc});
+    else nodes[policy==='quiet'?'open-quiet':'open-music'].click();
+    assert(nodes['open-options'].hidden);
+    next(16001);
+  }
+  const sound=!['quiet','error'].includes(policy);
+  assert.equal(playing,sound);
+  if(sound){
+    nodes['opening-mute'].click();assert(nodes.overture.muted);
+    nodes['opening-mute'].click();assert(!nodes.overture.muted);
+  }
+  doc.hidden=true;doc.fire('visibilitychange');assert(!playing);
+  doc.hidden=false;doc.fire('visibilitychange');assert.equal(playing,sound);
+  next(20000);next(27900);
+  assert(nodes.packaging.hidden && !copy.read().running);
+  if(policy==='auto')next(32000);else nodes.skip.click();
+  assert(!playing && nodes.intro.hidden && !copy.read().running);
+  doc.hidden=true;doc.fire('visibilitychange');doc.hidden=false;doc.fire('visibilitychange');
+  assert(!playing);
+}
+console.log('Orchestra autoplay, tap, keyboard, silent mode, pause, mute, skip, failure and handoff OK');
 now=17001;
 get('mute-btn').click();
 frame(now+=16);
