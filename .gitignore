@@ -2,3 +2,4 @@
 .DS_Store
 .env*
 public/index.html
+node_modules/

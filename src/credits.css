@@ -1,0 +1,42 @@
+.menu-keys {display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
+.about-key,#credits-close {
+  font-weight:bold;cursor:pointer;color:#ffe5ac;background:#192d49;
+  border:1px solid #7c91ae;border-radius:6px;padding:7px 12px;min-height:38px;font-size:12px
+}
+.about-key:hover,#credits-close:hover {background:#2b4567}
+#credits {
+  width:min(94vw,580px);height:fit-content;max-height:92vh;max-height:92dvh;
+  border:2px solid #ffc954;border-radius:10px;padding:0;overflow:hidden;
+  background:#0c182e;color:#f8f1d9;box-shadow:0 12px 58px #050916aa;
+  user-select:text;-webkit-user-select:text
+}
+#credits[open]{display:flex;flex-direction:column}
+#credits::backdrop{background:#020718ec}
+#credits header,#credits footer {
+  flex:none;background:#991b21;color:#ffedc5;font:bold 12px monospace;
+  text-align:center;letter-spacing:.1em;padding:8px
+}
+#credits header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px 6px 16px}
+#credits-close{background:#620d17;border-color:#ffcb84;letter-spacing:0;white-space:nowrap}
+#credits .liner{overflow-y:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+.vanity {display:flex;justify-content:center;align-items:center;gap:4%;padding:16px 10px;background:radial-gradient(ellipse at top,#22446c,#11203a);text-align:center}
+#box-mini {width:24%;max-width:110px;transform:rotate(-5deg);box-shadow:0 4px 8px #0009}
+.imprint {font-size:11px;letter-spacing:.23em;color:#8de4de}
+.vanity h2{color:#ffe396;font:bold clamp(16px,4vw,24px) Georgia,serif;margin:8px 0 4px}
+.vanity a {display:block;color:#a6dcff;padding:7px 0;font-size:clamp(11px,3vw,14px)}
+.vanity div{font-size:clamp(12px,3vw,15px)}
+.notes{padding:0 20px 10px;font:15px/1.5 system-ui,sans-serif;color:#e1ebf6}
+.notes h3{font:bold 14px monospace;color:#ffda7d;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 6px}
+.notes p {margin:5px 0 12px}
+.notes .signature{color:#ffd981;font:italic 18px Georgia,serif}
+@media(orientation:landscape) and (max-height:520px){
+  #credits{width:94vw}
+  .vanity{padding:8px}
+  #box-mini{max-width:83px}
+  .vanity h2{font-size:20px}
+  .notes{font-size:14px}
+  #credits footer{display:none}
+  .menu-keys .about-key {padding:5px 10px;min-height:34px}
+  #end-overlay .menu-keys .primary-btn{font-size:12px;padding:6px 3px}
+}
+@media(max-width:430px){#end-overlay .primary-btn{font-size:12px;padding:6px 3px}}

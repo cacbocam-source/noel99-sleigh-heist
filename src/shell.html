@@ -3,11 +3,44 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="NOEL '99 — A nostalgic 8-bit Christmas Eve multi-room puzzle and arcade game." />
+<title>NOEL ’99 | The Midnight Sleigh Heist · Free Christmas Game</title>
+<meta name="description" content="Play NOEL ’99, a free 8-bit Christmas game. Dodge flashlights, bake cookies and launch Santa’s sleigh in five pixel-art areas. Play on your phone or computer." />
 <meta name="theme-color" content="#0b0e14" />
-<meta name="robots" content="noindex,nofollow" />
-<link rel="icon" href="data:," />
-<title>NOEL '99 — The Midnight Sleigh Heist</title>
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://noel99-sleigh-heist.netlify.app/" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="/gift.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="NOEL ’99" />
+<meta property="og:title" content="NOEL ’99 — The Midnight Sleigh Heist" />
+<meta property="og:url" content="https://noel99-sleigh-heist.netlify.app/" />
+<meta property="og:description" content="It’s 11:45 on Christmas Eve. Can you dodge the flashlights, round up the reindeer and get Santa airborne? Play free in your browser." />
+<meta property="og:image" content="https://noel99-sleigh-heist.netlify.app/noel99-cartridge.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:alt" content="NOEL ’99 vintage red cartridge cover with a child carrying a gift across a snowy rooftop under Santa’s sleigh." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="NOEL ’99 — The Midnight Sleigh Heist" />
+<meta name="twitter:description" content="Sneak past Mom and Dad and help Santa take off in this free retro Christmas browser game." />
+<meta name="twitter:image" content="https://noel99-sleigh-heist.netlify.app/noel99-cartridge.jpg" />
+<meta name="twitter:image:alt" content="The red North Pole Edition game box for NOEL ’99." />
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"VideoGame",
+  "name":"NOEL ’99 — The Midnight Sleigh Heist",
+  "alternateName":"Noel 99",
+  "url":"https://noel99-sleigh-heist.netlify.app/",
+  "image":"https://noel99-sleigh-heist.netlify.app/noel99-cartridge.jpg",
+  "description":"A Christmas Eve stealth and puzzle game. Evade flashlight patrols, fix the beacon, bake cookies and launch Santa’s sleigh from the roof.",
+  "inLanguage":"en",
+  "genre":["Arcade","Puzzle","Stealth"],
+  "gamePlatform":"Web browser",
+  "playMode":"https://schema.org/SinglePlayer",
+  "isAccessibleForFree":true
+}
+</script>
 <style>
 /* STYLES */
 </style>
@@ -32,6 +65,39 @@
     <button id="opening-mute" type="button" aria-label="Opening music" aria-pressed="true" hidden>♫ ON</button>
     <button type="button" id="skip">Skip intro ▸</button>
   </section>
+  <dialog id="credits" aria-labelledby="credits-heading">
+    <header>
+      <span>★ &nbsp; NORTH POLE EDITION</span>
+      <button id="credits-close" type="button" autofocus>Back ✕</button>
+    </header>
+    <div id="liner" class="liner" tabindex="0">
+      <section class="vanity" data-nosnippet>
+        <img id="box-mini" alt="NOEL ’99 cartridge artwork" />
+        <div>
+          <div class="imprint">A GAME BY</div>
+          <h2 id="credits-heading">C. A. Clemons, Ph.D.</h2>
+          <div>Auburn University</div>
+          <a href="mailto:cac0132@auburn.edu">cac0132@auburn.edu</a>
+        </div>
+      </section>
+      <section class="notes">
+        <h3>Developer’s note</h3>
+        <p>I made this game for my kids for Christmas. I wanted opening the game to feel like unwrapping a cartridge on Christmas morning. If you get caught sneaking through the house, remember you’ve got a wish.</p>
+        <p class="signature">Merry Christmas, kids! With love, Dad</p>
+        <h3>Behind the cartridge</h3>
+        <p>Game design and creative direction by C. A. Clemons. Code and testing with ChatGPT and Codex. The cover art was created with OpenAI’s image tools.</p>
+        <p><b>Opening</b> · “Joy to the World” from the 1915 hymnal <i>Joy to the World</i>, no. 1, rendered with orchestral instruments.</p>
+        <p><b>Gameplay</b> · James Lord Pierpont’s “Jingle Bells,” from <i>College Songs</i> (1887), p. 70, in 8-bit sound. Both tunes are in the public domain.</p>
+        <h3>About this edition</h3>
+        <p>This free personal project represents the developer’s own work and views. My university affiliation is for identification only. I do not speak for Auburn University. The sleigh tracker is fictional and has no connection to NORAD. This game is independent of Atari.</p>
+        <p>© 2026 C. A. Clemons for original contributions. Third-party names, trademarks and copyrights belong to their respective owners. No copyright infringement is intended. Please use the email above for attribution or rights inquiries.</p>
+        <h3>Privacy &amp; game statistics</h3>
+        <p>Best times stay in your browser. The live game sends only a start, completion or replay signal to this site. It uses no analytics cookies or player IDs. Netlify processes web requests, including IP addresses, for hosting and security. The game’s statistics do not store those addresses.</p>
+        <p>To skip these counts, enable Global Privacy Control or Do Not Track in a supported browser before playing. Please don’t send personal details in feedback.</p>
+      </section>
+    </div>
+    <footer>NP2499 &nbsp; ✦ &nbsp; CHRISTMAS 2026</footer>
+  </dialog>
   <div id="game" inert>
 
   <div id="hud-bar">
@@ -95,8 +161,8 @@
   </div>
     <div id="start-overlay" class="overlay" role="dialog" aria-label="How to play">
       <div class="card">
-        <div class="sky" aria-hidden="true">
-          <svg viewBox="0 0 240 50" shape-rendering="crispEdges" width="100%">
+        <div class="sky">
+          <svg aria-hidden="true" viewBox="0 0 240 50" shape-rendering="crispEdges" width="100%">
             <defs>
               <path id="pine" d="M0 0h4v4h2v6h3v4H6v2h4v5h3v4H5v5h-6v-5h-8v-4h3v-5h4v-2h-3v-4h3V4h2Z"/>
               <g id="star" fill="#fff5c1"><path d="M0 -2h1v2h2v1H1v2H0V1h-2V0h2z"/></g>
@@ -113,7 +179,7 @@
         </div>
         <h2>The Midnight Sleigh Heist</h2>
         <div class="rotate-tip">↻ Turn your phone sideways for a wider view.</div>
-        <p>It’s 11:45 on Christmas Eve. Santa needs your help! <br>Walk through doors. Use <b>A</b> or <b>E</b> on objects.</p>
+        <p>It’s 11:45 on Christmas Eve. Sneak past Mom and Dad to help Santa! <br>Walk through doors. Use <b>A</b> or <b>E</b> on objects.</p>
         <div class="brief-grid">
           <div class="brief-item"><strong>1. BREAKER & BEACON</strong>Read the TV clue. Find the kitchen fuse, fix the breaker and light the yard beacon.</div>
           <div class="brief-item"><strong>2. COOKIES & MILK</strong>Get dough, stop the oven in the green zone and plate the cookies by the fireplace.</div>
@@ -123,7 +189,7 @@
         <p style="font-size:11px;color:#94a3b8;margin-bottom:12px;">
           <b>Final stop</b> · Climb the yard ladder and launch Santa’s sleigh. <br>WASD / arrows move · E / Space act · F / Shift toss. <br>Dodge the parents’ flashlights. Easter eggs earn escape wishes.
         </p>
-        <button id="play-btn" class="primary-btn" type="button">▶  PLAY</button>
+        <div class="menu-keys"><button id="play-btn" class="primary-btn" type="button">▶  PLAY</button><button type="button" id="about" class="about-key" aria-haspopup="dialog">Credits</button></div>
       </div>
     </div>
 
@@ -131,7 +197,7 @@
       <div class="card" style="border-color:#4ade80;max-width:520px;padding:12px;">
         <canvas id="win-canvas" width="440" height="220" style="width:100%;height:auto;border:2px solid #f7c948;border-radius:6px;image-rendering:pixelated;background:#090d1a;"></canvas>
         <div id="win-stats" style="margin:10px 0;font-size:12px;color:#e2e8f0;line-height:1.5;"></div>
-        <button id="replay-btn" class="primary-btn" type="button">PLAY AGAIN (NEW SEED)</button>
+        <div class="menu-keys"><button id="replay-btn" class="primary-btn" type="button">PLAY AGAIN (NEW SEED)</button><button type="button" id="end-about" class="about-key" aria-haspopup="dialog">Credits</button></div>
       </div>
     </div>
 

@@ -1,6 +1,12 @@
 # NOEL ’99 — The Midnight Sleigh Heist
 
-[Play on Netlify](https://noel99-sleigh-heist.netlify.app/)
+[![NOEL ’99, North Pole Edition](public/noel99-cartridge.jpg)](https://noel99-sleigh-heist.netlify.app/)
+
+**[Play the free Christmas game](https://noel99-sleigh-heist.netlify.app/)**
+
+It’s 11:45 on Christmas Eve. Sneak past flashlight patrols, bake cookies, round up the reindeer and reach Santa’s rooftop sleigh. This single-player, 8-bit Christmas adventure has five pixel-art areas and 900 possible patrol seeds. Play in a mobile or desktop browser without signing in.
+
+Open **Credits** on the start or victory screen for the developer’s note, music credits, contact information and privacy details.
 
 The illustrated cartridge cover stays up for seven seconds. Seven pixel presents light up, then the gift opens into a starfield and the flight takes you to the menu. Tap **Skip intro** or press Escape, Enter or Space to go directly to the briefing. If your browser asks, tap **Open with music** to start the countdown and orchestra together. **Silent intro** plays just the animation. The game timer and chiptune start when you choose Play. Reduced motion keeps the wrapping countdown and replaces the flight with a fade.
 
@@ -26,13 +32,26 @@ The in-game music switch controls an 8-bit rendering of the public-domain refrai
 
 ## Build and test
 
-Use Node.js 22 or later. No installation or credentials are needed.
+Use Node.js 22 or later. Building the offline game alone takes only Node. The Netlify functions use the pinned Blobs SDK. No credentials are needed for tests.
 
 ```sh
-node build.cjs
-node tests/game.cjs
+npm ci
+npm run build
+npm test
 ```
 
 Edit the sources in `src/` and rebuild. The generated `public/index.html` opens offline. The game uses a single animation loop. The opening in `intro.js` uses original artwork embedded from `cover.webp`, with the progress sprites in `markers.js` and the animated box in `gift.js`. Travel, patrols and weather are in `travel.js`, room graphics in `interiors.js` and `winter.js`, and the flight console in `sleigh.js`. The Node tests run all 900 seeds with a simulated browser and verify movement, capture, both escapes, early boarding, flight, replay and audio controls.
 
-Netlify builds from `main`, tests before publishing and serves only `public/`. Anyone with the link can play. Best times stay in the browser.
+Netlify builds from `main`, tests before publishing and serves static files from `public/` plus the functions in `netlify/functions/`. Anyone with the link can play. Best times stay in the browser.
+
+## Private play statistics
+
+The production game sends a single header with one of three values to its own site on each round start, replay or win. No names, cookies, player IDs, referrers, scores or location data are submitted by the game. The hosting provider still processes normal network information for delivery, logging and rate limiting. Global Privacy Control and Do Not Track suppress the game events. Offline copies and deploy previews do not send events.
+
+In the project’s Netlify dashboard open **Data & Storage → Blobs → noel99-stats**. Download **report.json** for totals, rates and the most recent 31 active days, or **rounds.csv** for all active UTC days. The private **round-report** function refreshes at 15 minutes past each hour. Run it from the Functions dashboard to refresh immediately. Its log prints a compact summary. No public results endpoint is provided.
+
+* Starts count every new round, including each replay. Visiting the page and watching the intro do not count.
+* Completion percentage is successful sleigh flights divided by starts.
+* Replay percentage is new rounds after a win divided by finishes. A reload is a fresh start. Missing denominators display as null.
+
+Counts are approximate. They describe activity, not unique people. Filtering, closed tabs, automated requests and games crossing reporting boundaries can skew totals. Each event receives an unrelated server-side file key. Closed days are summarized and those temporary files removed in bounded batches. Daily totals have no player history.

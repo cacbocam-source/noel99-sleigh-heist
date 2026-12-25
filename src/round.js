@@ -30,6 +30,7 @@ const ROOMS = {
 let state = {};
 
 function initGame() {
+  if(!running) tally(won ? "replay" : "start");
   resetControls();
   lastTime = 0;
   let sNum = Math.floor(Math.random() * 900) + 100;

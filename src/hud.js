@@ -30,6 +30,8 @@ function updateObjHUD() {
 }
 
 function triggerWin() {
+  if(!running || won)return;
+  tally("complete");
   resetControls();
   won = true;
   running = false;

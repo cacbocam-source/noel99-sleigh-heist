@@ -1,0 +1,11 @@
+{
+  "name": "noel99-sleigh-heist",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/discovery.cjs && node tests/stats.mjs && node tests/game.cjs"
+  },
+  "dependencies": { "@netlify/blobs": "11.1.1" }
+}

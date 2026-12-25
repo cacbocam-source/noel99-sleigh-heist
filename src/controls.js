@@ -38,6 +38,7 @@ function release(id) {
   if (held.delete(id)) syncControls();
 }
 window.addEventListener("keydown", e => {
+  if (document.getElementById("credits").open) return;
   if (e.metaKey || e.altKey || e.ctrlKey) return;
   const k = e.key;
   const activate = k === "Enter" || k === " ";

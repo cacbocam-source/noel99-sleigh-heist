@@ -1,3 +1,6 @@
 [build]
-  command = "node build.cjs && node tests/game.cjs"
+  command = "npm run build && npm test"
   publish = "public"
+
+[build.environment]
+  NODE_VERSION = "22"

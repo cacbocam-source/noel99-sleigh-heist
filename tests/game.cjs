@@ -129,6 +129,20 @@ for(const policy of ['auto','tap','quiet','error','late','keyboard']){
   assert(!playing);
 }
 console.log('Orchestra autoplay, tap, keyboard, silent mode, pause, mute, skip, failure and handoff OK');
+const marks=[];
+runtime.location.origin='https://noel99-sleigh-heist.netlify.app';
+runtime.fetch=(url,opts)=>{
+  assert.equal(url,'/api/round');assert.equal(opts.method,'POST');
+  assert.equal(opts.credentials,'omit');assert.equal(opts.body,undefined);
+  assert.equal(opts.referrerPolicy,'no-referrer');
+  assert.deepEqual(Object.keys(opts.headers),['X-Noel-Event']);
+  marks.push(opts.headers['X-Noel-Event']);
+  return Promise.resolve({});
+};
+get('credits').showModal=()=>get('credits').open=true;
+get('credits').close=()=>get('credits').open=false;
+get('about').click();press('Enter');assert(get('credits').open && !read().running);
+get('credits-close').click();assert(!get('credits').open);assert.deepEqual(marks,[]);
 now=17001;
 get('mute-btn').click();
 frame(now+=16);
@@ -211,7 +225,14 @@ for(seed=100;seed<100+total;seed++){
   assert.equal(starts,stops);
   if(seed===100)frame(now+=16);
 }
+assert.equal(marks.length,2*total);
+assert.equal(marks[0],'start');
+assert.equal(marks.filter(x=>x==='complete').length,total);
+assert.equal(marks.filter(x=>x==='replay').length,total-1);
+get('end-about').click();assert(get('credits').open && read().won);
+get('credits-close').click();
 get('replay-btn').click();verify();
+assert.equal(marks.at(-1),'replay');
 console.log({file,fullRuns:total,uniqueSeeds:seeds.size,uniqueBreakerSequences:cl.size,steps,winReplay:'OK',blockedStorage:'OK'});
 down('ArrowUp');window.fire('blur');assert.equal(read().activeKeys.size,0);console.log('After blur, pressed keys:',[...read().activeKeys]);up('ArrowUp');
 window.fire('focus');document.fire('visibilitychange');
