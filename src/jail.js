@@ -60,7 +60,7 @@ const jail = (() => {
     panel.hidden = true;
     resetControls();
     roomLabel.textContent = state.room;
-    state.patrol.cooldown = 3;
+    state.safeTime = 3;
     showToast(j.spent ? "Wish granted! Safe for 3s." : "Free at last! Safe for 3s.",1300);
   }
   function draw(){

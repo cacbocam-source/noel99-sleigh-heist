@@ -30,26 +30,23 @@ muteBtn.addEventListener("click", () => {
   muteBtn.textContent = muted ? "SFX OFF" : "SFX ON";
 });
 
-// Franz Xaver Gruber, STILLE NACHT (1818). Traditional melody in C,
-// Hymnal and Order of Service (1901), no. 29. Public domain.
-// https://hymnary.org/hymn/HOoS1901/29
-// Sixteenth-note units. Only the historical tune is played.
+// James Lord Pierpont, Jingle Bells. Public-domain refrain melody in C.
+// College Songs, ed. Henry Randall Waite, Oliver Ditson, 1887, p. 70.
+// MIDI note numbers with durations in eighth notes, rendered as an 8-bit pulse.
 const carol = (() => {
-  const opening = [[67,3],[69,1],[67,2],[64,6]];
-  const middle = [[69,4],[69,2],[72,3],[71,1],[69,2],...opening];
+  const bells = [[64,2],[64,2],[64,4],[64,2],[64,2],[64,4],
+    [64,2],[67,2],[60,3],[62,1],[64,8]];
+  const ride = [[65,2],[65,2],[65,3],[65,1],[65,2],[64,2],[64,2],[64,1],[64,1]];
   const melody = [
-    ...opening,...opening,
-    [74,4],[74,2],[71,6],[72,4],[72,2],[67,6],
-    ...middle,...middle,
-    [74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,6],
-    [72,2],[67,2],[64,2],[67,3],[65,1],[62,2],[60,12]
+    ...bells,...ride,[64,2],[62,2],[62,2],[64,2],[62,4],[67,4],
+    ...bells,...ride,[67,2],[67,2],[65,2],[62,2],[60,8]
   ];
   const button = document.getElementById("music-btn");
   let enabled = true, source = null, buffer = null;
   function renderTune(ctx) {
     // Render once, then let the audio device clock handle looping.
     const sampleRate = 22050;
-    const unit = Math.round(sampleRate * 60 / (66 * 6));
+    const unit = Math.round(sampleRate * 60 / (128 * 2));
     const length = melody.reduce((n,[,beats])=>n+beats*unit,0);
     const result = ctx.createBuffer(1,length,sampleRate);
     const samples = result.getChannelData(0);
@@ -60,7 +57,7 @@ const carol = (() => {
       for(let i=0;i<duration;i++){
         const phase = (i * frequency / sampleRate) % 1;
         const pulse = phase < 0.5 ? 1 : -1;
-        const envelope = Math.min(1,i/180,(duration-i)/1120) * Math.exp(-1.5*i/sampleRate);
+        const envelope = Math.min(1,i/180,(duration-i)/1120) * Math.exp(-3.4*i/sampleRate);
         samples[offset++] = Math.round(127*pulse*envelope)/127;
       }
     }

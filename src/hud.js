@@ -22,7 +22,10 @@ function updateObjHUD() {
   objDeerEl.classList.toggle("done", state.deerHitched >= 3);
 
   if (fDone && state.cookiesPlated && state.partsFound >= 3 && state.deerHitched >= 3 && !won) {
-    triggerWin();
+    if(!state.ready) showToast("All set! Climb the ladder at the top right of the yard.",3800);
+    state.ready = true;
+    objPartsEl.textContent = "[★] YARD → ROOF ↑";
+    objPartsEl.classList.remove("done");
   }
 }
 

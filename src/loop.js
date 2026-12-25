@@ -8,9 +8,9 @@ function loop(now) {
     renderWinScene();
   } else if (running) {
     update(dt);
-    updateHint();
+    if(!won)updateHint();
     if (state.jail) jail.draw();
-    else render();
+    else if(!state.cockpit && !won) render();
   }
   requestAnimationFrame(loop);
 }

@@ -5,13 +5,13 @@ const vm = require('node:vm');
 const read = name => fs.readFileSync(path.join(__dirname,'src',name),'utf8');
 const sections = [
   'elements','audio','hud','round','secrets','jail','controls','puzzles',
-  'hints','actions','simulation','scenes','ending','loop'
+  'hints','actions','travel','simulation','art','interiors','winter','sleigh','scenes','ending','loop'
 ];
 const body = sections.map(name => '// ' + name + '\n' + read(name+'.js')).join('\n');
 const script = '(() => {\n"use strict";\n' + body + '\n})();';
 new vm.Script(script);
 const html = read('shell.html')
-  .replace('/* STYLES */', () => ['game','layout','jail'].map(n=>read(n+'.css')).join('\n'))
+  .replace('/* STYLES */', () => ['game','layout','jail','sleigh'].map(n=>read(n+'.css')).join('\n'))
   .replace('/* GAME */', () => script);
 const dir = path.join(__dirname,'public');
 fs.mkdirSync(dir,{recursive:true});

@@ -1,9 +1,11 @@
 function update(dt) {
   tick += dt;
   if (!running) return;
+  if(state.flight>0){ sleigh.advance(dt); return; }
   elapsed += dt;
   timerVal.textContent = `${Math.max(0, elapsed + penalty - bonus).toFixed(1)}s`;
 
+  if(state.cockpit){ sleigh.draw(); return; }
   if (state.jail) { jail.update(dt); return; }
   if (state.bakeActive) {
     state.bakePos += state.bakeDir * dt * 115;
@@ -18,6 +20,8 @@ function update(dt) {
   const frostSlow = (state.room === ROOMS.LIVING && state.hearthWarmth < 35) ? 0.65 : 1;
 
   const p = state.player;
+  const deepSnow = state.room===ROOMS.YARD && state.snowdrifts.some(d=>!d.dug && near(d.x,d.y,25));
+  const speed = p.speed * frostSlow * (deepSnow ? .80 : 1);
   let mx = 0, my = 0;
   if (activeKeys.has("ArrowUp")) { my -= 1; p.dir = "up"; }
   if (activeKeys.has("ArrowDown")) { my += 1; p.dir = "down"; }
@@ -25,21 +29,19 @@ function update(dt) {
   if (activeKeys.has("ArrowRight")) { mx += 1; p.dir = "right"; }
   if (mx && my) { mx *= 0.707; my *= 0.707; }
 
-  p.x = Math.max(28, Math.min(W - 28, p.x + mx * p.speed * frostSlow * dt));
-  p.y = Math.max(48, Math.min(H - 28, p.y + my * p.speed * frostSlow * dt));
+  p.x = Math.max(28, Math.min(W - 28, p.x + mx * speed * dt));
+  p.y = Math.max(48, Math.min(H - 28, p.y + my * speed * dt));
 
-  updateEasterEggBlips(dt);
-
-  if (state.room === ROOMS.LIVING) {
-    const pt = state.patrol;
-    pt.x += pt.dir * 62 * dt;
-    if (pt.x >= 365) pt.dir = -1; else if (pt.x <= 95) pt.dir = 1;
-    if (pt.cooldown > 0) pt.cooldown -= dt;
-    const ahead = (p.x - pt.x) * pt.dir;
-    const inCone = pt.cooldown <= 0 && ahead > 0 && ahead < 88 &&
-      Math.abs(p.y - pt.y) < ahead * 30 / 88;
-    if (inCone) { jail.capture(); return; }
+  if (state.room===ROOMS.ROOF) p.y=Math.max(109,p.y);
+  p.moving=Boolean(mx || my);
+  if(walkThrough(mx,my)) return;
+  if(state.room===ROOMS.ROOF) {
+    if(!near(240,166,72))state.boarded=false;
+    if(!state.boarded && near(240,166,52)){ sleigh.board(); return; }
   }
+  movePatrols(dt);
+  if(state.jail)return;
+  updateEasterEggBlips(dt);
 
   if (state.room === ROOMS.YARD) {
     state.projectiles.forEach(pr => { pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt; });
@@ -76,8 +78,15 @@ function update(dt) {
         d.y += Math.sin(ang) * 78 * dt;
         if (Math.hypot(target.x - d.x, target.y - d.y) < 12) target.life = 0;
       }
+      if(!target) {
+        d.x+=Math.sin(tick*.85+d.phaseX)*dt*6;
+        d.y+=Math.cos(tick+d.phaseY)*dt*5;
+        d.x=Math.max(46,Math.min(449,d.x));
+        d.y=Math.max(56,Math.min(283,d.y));
+      }
       if (d.x < 140 && Math.abs(d.y - 165) < 58) {
         d.hitched = true;
+        d.x=85; d.y=139+state.deerHitched*31;
         state.deerHitched++;
         beep(780, 0.14);
         showToast(`Reindeer hitched! (${state.deerHitched}/3)`);
@@ -86,9 +95,5 @@ function update(dt) {
     });
   }
 
-  state.snowflakes.forEach(f => {
-    f.y += f.s * 22 * dt;
-    f.x += Math.sin(tick + f.y * 0.02) * 8 * dt;
-    if (f.y > H) { f.y = -4; f.x = Math.random() * W; }
-  });
+  if([ROOMS.YARD,ROOMS.PADDOCK,ROOMS.ROOF].includes(state.room))outdoorWeather(dt,p.moving);
 }

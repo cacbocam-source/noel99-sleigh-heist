@@ -46,12 +46,6 @@ function handleActionA() {
       }
       return;
     }
-    if (p.x < 46 && Math.abs(p.y - 165) < 42) {
-      state.room = ROOMS.KITCHEN; p.x = 420; p.y = 165; roomLabel.textContent = state.room; beep(300, 0.06); return;
-    }
-    if (p.y > 268 && Math.abs(p.x - 240) < 48) {
-      state.room = ROOMS.YARD; p.x = 240; p.y = 78; roomLabel.textContent = state.room; beep(300, 0.06); return;
-    }
   }
 
   if (r === ROOMS.KITCHEN) {
@@ -76,9 +70,6 @@ function handleActionA() {
       if (!state.hasFuse) { state.hasFuse = true; beep(720, 0.1); showToast("Grabbed the Main Fuse from the closet!"); updateObjHUD(); }
       else showToast("Closet is empty.");
       return;
-    }
-    if (p.x > 432 && Math.abs(p.y - 165) < 42) {
-      state.room = ROOMS.LIVING; p.x = 58; p.y = 165; roomLabel.textContent = state.room; beep(300, 0.06); return;
     }
   }
 
@@ -113,19 +104,9 @@ function handleActionA() {
         return;
       }
     }
-    if (p.y <= 66 && Math.abs(p.x - 240) < 48) {
-      state.room = ROOMS.LIVING; p.x = 240; p.y = 256; roomLabel.textContent = state.room; beep(300, 0.06); return;
-    }
-    if (p.x > 434 && Math.abs(p.y - 165) < 42) {
-      state.room = ROOMS.PADDOCK; p.x = 58; p.y = 165; roomLabel.textContent = state.room; beep(300, 0.06); return;
-    }
   }
 
-  if (r === ROOMS.PADDOCK) {
-    if (p.x < 46 && Math.abs(p.y - 165) < 42) {
-      state.room = ROOMS.YARD; p.x = 420; p.y = 165; roomLabel.textContent = state.room; beep(300, 0.06); return;
-    }
-  }
+  if (r === ROOMS.ROOF && near(240,166,78)) sleigh.board();
 }
 
 function handleActionB() {

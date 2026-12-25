@@ -20,7 +20,7 @@
     <div class="stats">
       <span id="seed-val">SEED: ---</span>
       <span id="timer-val">00.0s</span>
-      <button id="music-btn" type="button" aria-label="Silent Night music" aria-pressed="true">♫ ON</button>
+      <button id="music-btn" type="button" aria-label="Jingle Bells music" aria-pressed="true">♫ ON</button>
       <button id="mute-btn" type="button" aria-label="Sound effects" aria-pressed="true">SFX ON</button>
     </div>
   </div>
@@ -41,6 +41,13 @@
       <canvas id="cell" width="320" height="108" aria-hidden="true"></canvas>
       <div id="sentence" role="status"></div>
       <button id="wish" type="button"></button>
+    </section>
+    <section id="bridge" role="dialog" aria-label="Santa’s sleigh tracker" hidden>
+      <canvas id="radar" width="420" height="224" aria-label="Simulated Santa route radar and launch checklist"></canvas>
+      <div class="flight-keys">
+        <button id="leave-sleigh">B · BACK</button>
+        <button id="launch-sleigh">A · LAUNCH</button>
+      </div>
     </section>
     <div id="toast" role="status"></div>
 
@@ -86,15 +93,15 @@
         </div>
         <h2>The Midnight Sleigh Heist</h2>
         <div class="rotate-tip">↻ Turn your phone sideways for a wider view.</div>
-        <p>It’s 11:45 on Christmas Eve. Santa needs your help! <br>Walk up to doors and objects, then press <b>A</b> or <b>E</b>.</p>
+        <p>It’s 11:45 on Christmas Eve. Santa needs your help! <br>Walk through doors. Use <b>A</b> or <b>E</b> on objects.</p>
         <div class="brief-grid">
           <div class="brief-item"><strong>1. BREAKER & BEACON</strong>Read the TV clue. Find the kitchen fuse, fix the breaker and light the yard beacon.</div>
           <div class="brief-item"><strong>2. COOKIES & MILK</strong>Get dough, stop the oven in the green zone and plate the cookies by the fireplace.</div>
           <div class="brief-item"><strong>3. SLEIGH PARTS</strong>Dig in the yard for three parts. Throw snowballs with B to freeze gremlins.</div>
-          <div class="brief-item"><strong>4. HERD REINDEER</strong>Head right from the yard. Toss carrots with B inside the green hitch.</div>
+          <div class="brief-item"><strong>4. HERD REINDEER</strong>Go right from the yard. Toss carrots with B into the green hitch.</div>
         </div>
         <p style="font-size:11px;color:#94a3b8;margin-bottom:12px;">
-          Use the on-screen controls or a keyboard. <br>WASD / arrows move · E / Space act · F / Shift toss. <br>Avoid the flashlight. Each Easter egg earns a wish to escape jail.
+          <b>Final stop</b> · Climb the yard ladder and launch Santa’s sleigh. <br>WASD / arrows move · E / Space act · F / Shift toss. <br>Dodge the parents’ flashlights. Easter eggs earn escape wishes.
         </p>
         <button id="play-btn" class="primary-btn" type="button">▶  PLAY</button>
       </div>
@@ -108,7 +115,7 @@
       </div>
     </div>
 
-  <div id="hint" role="status">Move close and press A or E to interact.</div>
+  <div id="hint" role="status">Walk through doors · A / E to interact.</div>
   <div id="control-deck">
     <div class="dpad">
       <div class="ctrl-btn dpad-up" data-key="ArrowUp">▲</div>

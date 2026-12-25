@@ -36,7 +36,7 @@ window.AudioContext=class {
 const rng=Object.create(Math);rng.random=()=> (seed-100+0.2)/900;
 const runtime={window,document,console,requestAnimationFrame:fn=>frame=fn,setTimeout:noop,clearTimeout:noop,localStorage:{getItem(){throw Error('Storage denied')}},performance:{now:()=>now},Math:rng,navigator:{},location:{search:''},URLSearchParams,matchMedia:()=>({matches:false,addEventListener:noop})};
 window.window=window;window.document=document;
-const source=js.replace(/\}\)\(\);\s*$/, 'globalThis.read=()=>({jail,state,running,won,elapsed,penalty,bonus,activeKeys,currentSeedCode,update,render,renderWinScene});})();');
+const source=js.replace(/\}\)\(\);\s*$/, 'globalThis.read=()=>({sleigh,walkThrough,inBeam,jail,state,running,won,elapsed,penalty,bonus,activeKeys,currentSeedCode,update,render,renderWinScene});})();');
 vm.runInNewContext(source,runtime,{filename:file});
 const read=runtime.read,down=(key,repeat=false)=>window.fire('keydown',{key,repeat,target:document.body}),up=key=>window.fire('keyup',{key,target:document.body}),press=k=>{down(k);up(k)};
 const tap=btn=>{btn.fire('pointerdown',{pointerId:1});btn.fire('pointerup',{pointerId:1})};
@@ -49,6 +49,7 @@ const seeds=new Set(), cl=new Set();
 let dt,steps=0,s;
 const step=()=>{now+=dt*1000;steps++;if(seed===100)frame(now);else read().update(dt)};
 function move(x,y){
+  const from=s.room;
   for(const [axis,target,neg,pos] of [['x',x,'ArrowLeft','ArrowRight'],['y',y,'ArrowUp','ArrowDown']]){
     const delta=target-s.player[axis];if(Math.abs(delta)<1)continue;
     const dir=delta<0?neg:pos,b=controls.find(c=>c.dataset.key===dir);
@@ -56,6 +57,10 @@ function move(x,y){
     for(let i=0;Math.sign(delta)*(target-s.player[axis])>0.1;i++){
       if(i>600)throw Error('stuck in '+s.room+' '+JSON.stringify({p:s.player,dir,target,bake:s.bakeActive,fuse:s.fuseModalActive,keys:[...read().activeKeys]}));
       step();
+      if(from!==s.room || s.cockpit){
+        if(seed%2)up(dir);else b.fire('pointerup',{pointerId:1});
+        return;
+      }
       if(s.jail) {
         assert.equal(read().activeKeys.size,0);
         const heldAt = [s.player.x,s.player.y];
@@ -88,23 +93,32 @@ for(seed=100;seed<100+total;seed++){
     assert(s.easterEggs.konami);
   }
   use(115,73);assert(s.tvClicks===1);act();act();assert(s.easterEggs.falken);
-  use(30,165);assert.equal(s.room,'KITCHEN');
+  move(66,165);move(28,165);assert.equal(s.room,'KITCHEN');
   use(375,82);assert(s.hasFuse);use(110,82);assert(s.hasDough);use(240,82);assert(s.bakeActive);
   if(seed%5===0){get('bake-stop-btn').click();assert.equal(s.burntCount,1);act();assert(s.bakeActive)}
   for(let i=0;i<150&&s.bakePos<61;i++)step();
   if(seed%2)press(' ');else get('bake-stop-btn').click();
-  assert(s.cookiesBaked);use(450,165);assert.equal(s.room,'LIVING ROOM');
+  assert(s.cookiesBaked);move(412,165);move(452,165);assert.equal(s.room,'LIVING ROOM');
   use(240,129);assert(s.cookiesPlated);
   use(395,75);assert(s.fuseModalActive);
   fuse.find(b=>b.dataset.color!==s.fuseSeq[0]).click();assert.equal(s.fuseInput.length,0);
   get('fuse-cancel-btn').click();assert(!s.fuseModalActive);act();
   for(const color of s.fuseSeq)fuse.find(b=>b.dataset.color===color).click();
   assert(s.breakerFixed);
-  use(240,289);assert.equal(s.room,'SNOWY YARD');use(82,68);assert(s.beaconLit);
+  move(240,289);assert.equal(s.room,'SNOWY YARD');use(82,68);assert(s.beaconLit);
   use(95,125);assert(s.easterEggs.cart);use(215,215);toss();assert(s.projectiles.length>0);use(365,120);assert.equal(s.partsFound,3);
-  use(450,165);assert.equal(s.room,'REINDEER PADDOCK');
+  move(412,165);move(452,165);assert.equal(s.room,'REINDEER PADDOCK');
   toss();assert(s.carrots.length>0);
-  for(let i=0;i<500&&!read().won;i++)step();
+  for(let i=0;i<500&&s.deerHitched<3;i++)step();
+  assert(s.ready && !read().won);
+  move(28,165);assert.equal(s.room,'SNOWY YARD');
+  move(400,48);assert.equal(s.room,'ROOFTOP');
+  move(240,166);assert(s.cockpit);
+  if(seed%2)act();else get('launch-sleigh').click();
+  assert(s.flight && read().running);
+  const scoreTime=read().elapsed;
+  for(let i=0;i<340&&!read().won;i++)step();
+  assert.equal(read().elapsed,scoreTime);
   assert.equal(s.deerHitched,3);assert(read().won&&!read().running);assert(!get('end-overlay').classList.contains('hidden'));
   assert.equal(starts,stops);
   if(seed===100)frame(now+=16);
@@ -115,7 +129,7 @@ down('ArrowUp');window.fire('blur');assert.equal(read().activeKeys.size,0);conso
 window.fire('focus');document.fire('visibilitychange');
 get('play-btn').click();
 s=read().state;
-move(30,165);press('e');move(110,82);act();move(240,82);down('e');down('e',true);up('e');
+move(28,165);move(110,82);act();move(240,82);down('e');down('e',true);up('e');
 assert(s.bakeActive && !s.burntCount);console.log('Held interaction leaves oven running:',s.bakeActive,'burn count:',s.burntCount);
 get('play-btn').click();
 s=read().state;
@@ -123,7 +137,7 @@ move(240,289);act();
 move(90,106);act();assert.equal(s.partsFound,1);console.log('Near upper left snowdrift without power, parts:',s.partsFound);
 get('play-btn').click();
 s=read().state;
-move(240,289);act();move(450,165);act();move(449,165);
+move(240,289);move(412,165);move(450,165);move(449,165);
 toss();assert(s.carrots.every(c=>c.x<=456));for(let i=0;i<160;i++)step();console.log('Reindeer positions after carrot thrown into right wall:',s.reindeer.map(d=>Math.round(d.x)));
 
 // Reproduce flashlight capture using the real collision test.
@@ -136,14 +150,16 @@ document.hidden=true;document.fire('visibilitychange');assert.equal(starts,stops
 document.hidden=false;document.fire('visibilitychange');assert.equal(starts-stops,1);
 function caught(){
   s.player.x=160;s.player.y=125;
-  Object.assign(s.patrol,{x:110,y:125,dir:1,cooldown:0});
+  s.safeTime=0;
+  Object.assign(s.guards[s.room][0],{x:110,y:125,angle:0,sway:0,wait:1});
+  for(let i=0;i<12;i++)read().update(.02);
   read().update(.02); assert(s.jail);assert(!get('jail').hidden);
 }
 caught(); assert.equal(s.caughtCount,1);
 press('f');assert(s.jail&&!s.jail.unlocked);
 get('wish').click();press('e');assert.equal(s.wishesUsed,1);
 for(let i=0;i<12;i++)read().update(.05);
-assert(!s.jail && s.patrol.cooldown>2.8);
+assert(!s.jail && s.safeTime>2.8);
 assert.equal(read().jail.wishes(),0);
 caught();press('e');assert(!s.jail.unlocked);
 for(let i=0;i<98;i++)read().update(.05);
@@ -155,3 +171,27 @@ press('e');press('e');press('e');assert.equal(read().jail.wishes(),1);
 caught();tap(actions[0]);assert(s.jail.spent && s.wishesUsed===2);
 get('replay-btn').click();verify();
 console.log("Music loop, visibility, mute, repeated capture, release, wish and restart OK");
+
+const routes=new Set();
+for(seed=100;seed<100+total;seed++){
+  get('play-btn').click();s=read().state;
+  const [mom,dad]=s.guards[s.room];
+  assert.equal(s.guards['SNOWY YARD'].length,2);
+  assert.notEqual(mom.tx,dad.tx);
+  routes.add([mom.tx,mom.ty,dad.tx,dad.ty].join(','));
+}
+assert.equal(routes.size,total);
+get('play-btn').click();s=read().state;
+move(240,289);assert.equal(s.room,'SNOWY YARD');
+move(400,48);assert.equal(s.room,'ROOFTOP');move(240,166);
+assert(s.cockpit && !s.ready);act();assert(!s.flight);press('Escape');assert(!s.cockpit);
+move(400,289);assert.equal(s.room,'SNOWY YARD');
+caught();assert.equal(s.room,'SNOWY YARD');press('e');
+for(let i=0;i<14;i++)read().update(.05);
+assert(!s.jail);
+move(240,48);assert.equal(s.room,'LIVING ROOM');
+for(let i=0;i<8;i++)step();
+assert.equal(s.room,'LIVING ROOM');
+assert.equal(read().inBeam({x:0,y:0,angle:Math.PI/2},{x:1,y:65}),true);
+assert.equal(read().inBeam({x:0,y:0,angle:Math.PI/2},{x:40,y:65}),false);
+console.log('Unique guard routes:',routes.size,'outdoor capture, early boarding, blocked launch, return trips and cone orientation OK');

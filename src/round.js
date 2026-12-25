@@ -23,6 +23,7 @@ const ROOMS = {
   LIVING: "LIVING ROOM",
   KITCHEN: "KITCHEN",
   YARD: "SNOWY YARD",
+  ROOF: "ROOFTOP",
   PADDOCK: "REINDEER PADDOCK"
 };
 
@@ -57,7 +58,9 @@ function initGame() {
     tvClicks: 0,
     easterEggs: { konami: false, falken: false, cart: false },
     caughtCount: 0,
-    patrol: { x: 110, y: 125, dir: 1, cooldown: 0 },
+    guards: preparePatrols(),
+    safeTime: 2.2, exposure: 0, wind: 0, footprints: [],
+    cockpit: false, flight: 0, boarded: false, ready: false,
     projectiles: [],
     snowdrifts: [
       { x: 95, y: 115, dug: false, hasPart: true, hasCart: true },
@@ -72,12 +75,12 @@ function initGame() {
     ],
     carrots: [],
     reindeer: [
-      { x: 340, y: 95, vx: 0, vy: 0, hitched: false },
-      { x: 290, y: 225, vx: 0, vy: 0, hitched: false },
-      { x: 400, y: 195, vx: 0, vy: 0, hitched: false }
+      { x: 340, y: 95, phaseX: 0, phaseY: 0, hitched: false },
+      { x: 290, y: 225, phaseX: 2, phaseY: 3, hitched: false },
+      { x: 400, y: 195, phaseX: 4, phaseY: 5, hitched: false }
     ],
     deerHitched: 0,
-    snowflakes: Array.from({ length: 45 }, () => ({
+    snowflakes: Array.from({ length: 84 }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
       s: 1 + Math.random() * 2
@@ -93,6 +96,8 @@ function initGame() {
   bonus = 0;
   won = false;
   running = true;
+  tick = 0;
+  sleigh.reset();
   jail.reset();
   carol.sync();
   konamiBuffer = [];

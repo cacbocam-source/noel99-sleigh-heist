@@ -14,6 +14,11 @@ window.addEventListener("blur", resetControls);
 document.addEventListener("visibilitychange", () => { resetControls(); lastTime = 0; });
 function handlePress(id, key) {
   if (!running || state.fuseModalActive || held.has(id)) return;
+  if(state.cockpit) {
+    if(key==="A")sleigh.launch();
+    if(key==="B")sleigh.exit();
+    return;
+  }
   if (state.jail) {
     if (key === "A") jail.wish();
     return;
@@ -44,6 +49,7 @@ window.addEventListener("keydown", e => {
     if (activate) { e.preventDefault(); if (!e.repeat) initGame(); }
     return;
   }
+  if (state.cockpit && k === "Escape") { sleigh.exit(); return; }
   if (state.fuseModalActive) {
     if (e.repeat) return;
     if (k === "Escape") fuseCancelBtn.click();
