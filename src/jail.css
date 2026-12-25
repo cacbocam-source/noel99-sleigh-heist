@@ -1,0 +1,25 @@
+#music-btn, #mute-btn {color:#d7f2ff; background:#192942; border:1px solid #46617a;
+  font:bold 11px monospace; padding:4px 7px; border-radius:5px; min-height:32px; cursor:pointer;}
+#music-btn[aria-pressed=true] {color:var(--gold);}
+@media (max-width:565px){ #seed-val{display:none;} #hud-bar .brand{display:none;}
+  #hud-bar .stats{gap:4px;} #music-btn,#mute-btn{padding:3px 5px;} }
+#jail {
+  position:absolute; z-index:28; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(355px,98%); max-height:100%; overflow:auto; text-align:center;
+  border:3px solid #f9cc4b; border-radius:9px; background:#101d38; color:#fff;
+  padding:10px; box-shadow:0 0 0 100vmax #040919bc;
+}
+#jail h2 {margin:0; color:#ffda64; font-size:clamp(15px,5cqw,20px);}
+#charge {font-size:11px; margin:5px auto 8px; color:#c7e7ff;}
+#cell {width:100%; height:auto; display:block; image-rendering:pixelated;}
+#sentence {margin:8px auto; font-size:12px;}
+#wish {font:bold 13px monospace; background:#ffd463; border:2px solid #fff1ba;
+  color:#412405; border-radius:6px; width:100%; min-height:42px; cursor:pointer;}
+#wish:disabled {background:#1d3851; color:#d2ebff; border-color:#547893;}
+@container (max-height: 270px) {
+  #jail{padding:4px;}
+  #jail h2 {font-size:15px;}
+  #cell {height:clamp(44px,calc(100cqh - 108px),105px); object-fit:contain;}
+  #sentence,#charge {margin:3px auto; font-size:10px;}
+  #wish{min-height:34px; font-size:12px;}
+}

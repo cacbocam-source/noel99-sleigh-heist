@@ -1,0 +1,157 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const file=process.argv[2]||path.join(__dirname,'..','public','index.html');
+const html=fs.readFileSync(file,'utf8');
+const js=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map(m=>m[1].includes('src=')?fs.readFileSync(path.resolve(path.dirname(file),m[1].match(/src=["']([^"']+)/)[1]),'utf8'):m[2]).find(t=>t.includes('function initGame'));
+const noop=()=>{};
+const context=new Proxy({measureText:t=>({width:t.length*5}),createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(ob,key)=>ob[key]||noop});
+const el=(dataset={},id='')=>{
+  const events={}, classes=new Set();
+  const o={dataset,id,width:480,height:320,style:{setProperty:noop},classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k),contains:k=>classes.has(k),add:k=>classes.add(k),remove:k=>classes.delete(k)},getContext:()=>context,
+    addEventListener(name,fn){(events[name] ||= []).push(fn)},focus:noop,blur:noop,closest:()=>null, matches:()=>false,setAttribute:noop,removeAttribute:noop,
+    fire(name,props={}){for(const fn of events[name]||[])fn({target:o,currentTarget:o,preventDefault:noop,stopPropagation:noop,...props})},click(){o.fire('click')}};
+  return o;
+};
+const ids={},get=id=>ids[id]??=el({},id);
+const colors=['RED','GREEN','GOLD'], fuse=colors.map(color=>el({color}));
+const controls=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].map(key=>el({key}));
+const actions=['A','B'].map(action=>el({action}));
+const all=q=>q==='.fuse-btn'?fuse:q==='[data-key]'?controls:q==='[data-action]'?actions:q.includes('data-key')?[...controls,...actions]:[];
+const document={...el(),body:el(),getElementById:get,querySelectorAll:all,querySelector:q=>q[0]==='#'?get(q.slice(1)):all(q)[0],hidden:false,visibilityState:'visible'};
+document.activeElement=document.body;
+const window=el();
+let frame,now=0,seed=100;
+let starts=0,stops=0,rendered=null;
+window.AudioContext=class {
+  state="running";
+  createGain(){return {gain:{},connect:noop,disconnect:noop}}
+  createBuffer(channels,length,rate){
+    assert.equal(channels,1); assert.equal(rate,22050);
+    rendered=new Float32Array(length);
+    return {getChannelData:()=>rendered};
+  }
+  createBufferSource(){return {connect:noop,disconnect:noop,
+    start(){assert(this.loop);starts++},stop(){stops++;this.onended?.()}}}
+};
+
+const rng=Object.create(Math);rng.random=()=> (seed-100+0.2)/900;
+const runtime={window,document,console,requestAnimationFrame:fn=>frame=fn,setTimeout:noop,clearTimeout:noop,localStorage:{getItem(){throw Error('Storage denied')}},performance:{now:()=>now},Math:rng,navigator:{},location:{search:''},URLSearchParams,matchMedia:()=>({matches:false,addEventListener:noop})};
+window.window=window;window.document=document;
+const source=js.replace(/\}\)\(\);\s*$/, 'globalThis.read=()=>({jail,state,running,won,elapsed,penalty,bonus,activeKeys,currentSeedCode,update,render,renderWinScene});})();');
+vm.runInNewContext(source,runtime,{filename:file});
+const read=runtime.read,down=(key,repeat=false)=>window.fire('keydown',{key,repeat,target:document.body}),up=key=>window.fire('keyup',{key,target:document.body}),press=k=>{down(k);up(k)};
+const tap=btn=>{btn.fire('pointerdown',{pointerId:1});btn.fire('pointerup',{pointerId:1})};
+const act=()=>seed%2?press('e'):tap(actions[0]);
+const toss=()=>seed%2?press('f'):tap(actions[1]);
+get('mute-btn').click();
+frame(now+=16);
+const total=Number(process.argv[3]||900);
+const seeds=new Set(), cl=new Set();
+let dt,steps=0,s;
+const step=()=>{now+=dt*1000;steps++;if(seed===100)frame(now);else read().update(dt)};
+function move(x,y){
+  for(const [axis,target,neg,pos] of [['x',x,'ArrowLeft','ArrowRight'],['y',y,'ArrowUp','ArrowDown']]){
+    const delta=target-s.player[axis];if(Math.abs(delta)<1)continue;
+    const dir=delta<0?neg:pos,b=controls.find(c=>c.dataset.key===dir);
+    if(seed%2)down(dir);else b.fire('pointerdown',{pointerId:1});
+    for(let i=0;Math.sign(delta)*(target-s.player[axis])>0.1;i++){
+      if(i>600)throw Error('stuck in '+s.room+' '+JSON.stringify({p:s.player,dir,target,bake:s.bakeActive,fuse:s.fuseModalActive,keys:[...read().activeKeys]}));
+      step();
+      if(s.jail) {
+        assert.equal(read().activeKeys.size,0);
+        const heldAt = [s.player.x,s.player.y];
+        if(seed%3===0)get('wish').click();else act();
+        for(let n=0;s.jail&&n<360;n++)step();
+        assert(!s.jail && get('jail').hidden);
+        assert.deepEqual([s.player.x,s.player.y],heldAt);
+        if(seed%2)down(dir);else b.fire('pointerdown',{pointerId:1});
+      }
+    }
+    if(seed%2)up(dir);else b.fire('pointerup',{pointerId:1});
+  }
+}
+const use=(x,y)=>{move(x,y);act()};
+function verify(){
+  s=read().state;
+  assert(read().running&&!read().won);
+  assert.equal(starts-stops,1);
+  assert(!s.jail && !s.wishesUsed && read().jail.wishes()===1);
+  assert.equal(s.room,'LIVING ROOM');assert(!s.hasFuse&&!s.cookiesPlated&&!s.breakerFixed&&!s.beaconLit&&!s.hasDough&&!s.cookiesBaked&&!s.partsFound&&!s.deerHitched);
+  assert.equal(read().penalty+read().bonus,0);assert.equal(read().activeKeys.size,0);
+  assert(get('end-overlay').classList.contains('hidden'));
+}
+for(seed=100;seed<100+total;seed++){
+  dt=seed===100?1/60:[1/25,1/30,1/40,1/50][seed%4];
+  if(seed===100)get('play-btn').click();else get('replay-btn').click();
+  verify();seeds.add(read().currentSeedCode);cl.add(s.fuseSeq.join('/'));
+  if(seed%7===0){
+    for(const k of ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','f','e'])press(k);
+    assert(s.easterEggs.konami);
+  }
+  use(115,73);assert(s.tvClicks===1);act();act();assert(s.easterEggs.falken);
+  use(30,165);assert.equal(s.room,'KITCHEN');
+  use(375,82);assert(s.hasFuse);use(110,82);assert(s.hasDough);use(240,82);assert(s.bakeActive);
+  if(seed%5===0){get('bake-stop-btn').click();assert.equal(s.burntCount,1);act();assert(s.bakeActive)}
+  for(let i=0;i<150&&s.bakePos<61;i++)step();
+  if(seed%2)press(' ');else get('bake-stop-btn').click();
+  assert(s.cookiesBaked);use(450,165);assert.equal(s.room,'LIVING ROOM');
+  use(240,129);assert(s.cookiesPlated);
+  use(395,75);assert(s.fuseModalActive);
+  fuse.find(b=>b.dataset.color!==s.fuseSeq[0]).click();assert.equal(s.fuseInput.length,0);
+  get('fuse-cancel-btn').click();assert(!s.fuseModalActive);act();
+  for(const color of s.fuseSeq)fuse.find(b=>b.dataset.color===color).click();
+  assert(s.breakerFixed);
+  use(240,289);assert.equal(s.room,'SNOWY YARD');use(82,68);assert(s.beaconLit);
+  use(95,125);assert(s.easterEggs.cart);use(215,215);toss();assert(s.projectiles.length>0);use(365,120);assert.equal(s.partsFound,3);
+  use(450,165);assert.equal(s.room,'REINDEER PADDOCK');
+  toss();assert(s.carrots.length>0);
+  for(let i=0;i<500&&!read().won;i++)step();
+  assert.equal(s.deerHitched,3);assert(read().won&&!read().running);assert(!get('end-overlay').classList.contains('hidden'));
+  assert.equal(starts,stops);
+  if(seed===100)frame(now+=16);
+}
+get('replay-btn').click();verify();
+console.log({file,fullRuns:total,uniqueSeeds:seeds.size,uniqueBreakerSequences:cl.size,steps,winReplay:'OK',blockedStorage:'OK'});
+down('ArrowUp');window.fire('blur');assert.equal(read().activeKeys.size,0);console.log('After blur, pressed keys:',[...read().activeKeys]);up('ArrowUp');
+window.fire('focus');document.fire('visibilitychange');
+get('play-btn').click();
+s=read().state;
+move(30,165);press('e');move(110,82);act();move(240,82);down('e');down('e',true);up('e');
+assert(s.bakeActive && !s.burntCount);console.log('Held interaction leaves oven running:',s.bakeActive,'burn count:',s.burntCount);
+get('play-btn').click();
+s=read().state;
+move(240,289);act();
+move(90,106);act();assert.equal(s.partsFound,1);console.log('Near upper left snowdrift without power, parts:',s.partsFound);
+get('play-btn').click();
+s=read().state;
+move(240,289);act();move(450,165);act();move(449,165);
+toss();assert(s.carrots.every(c=>c.x<=456));for(let i=0;i<160;i++)step();console.log('Reindeer positions after carrot thrown into right wall:',s.reindeer.map(d=>Math.round(d.x)));
+
+// Reproduce flashlight capture using the real collision test.
+get('play-btn').click();s=read().state;
+assert(rendered.length>22050*20 && rendered.some(v=>v>0.8));
+assert.equal(starts-stops,1);
+get('music-btn').click();assert.equal(starts,stops);
+get('music-btn').click();assert.equal(starts-stops,1);
+document.hidden=true;document.fire('visibilitychange');assert.equal(starts,stops);
+document.hidden=false;document.fire('visibilitychange');assert.equal(starts-stops,1);
+function caught(){
+  s.player.x=160;s.player.y=125;
+  Object.assign(s.patrol,{x:110,y:125,dir:1,cooldown:0});
+  read().update(.02); assert(s.jail);assert(!get('jail').hidden);
+}
+caught(); assert.equal(s.caughtCount,1);
+press('f');assert(s.jail&&!s.jail.unlocked);
+get('wish').click();press('e');assert.equal(s.wishesUsed,1);
+for(let i=0;i<12;i++)read().update(.05);
+assert(!s.jail && s.patrol.cooldown>2.8);
+assert.equal(read().jail.wishes(),0);
+caught();press('e');assert(!s.jail.unlocked);
+for(let i=0;i<98;i++)read().update(.05);
+assert(s.jail && !s.jail.unlocked);
+for(let i=0;i<15;i++)read().update(.05);
+assert(!s.jail);assert.equal(s.wishesUsed,1);
+s.player.x=115;s.player.y=72;
+press('e');press('e');press('e');assert.equal(read().jail.wishes(),1);
+caught();tap(actions[0]);assert(s.jail.spent && s.wishesUsed===2);
+get('replay-btn').click();verify();
+console.log("Music loop, visibility, mute, repeated capture, release, wish and restart OK");

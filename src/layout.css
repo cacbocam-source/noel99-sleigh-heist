@@ -1,0 +1,97 @@
+/* Reserve separate space for the map, objectives, hints and touch controls. */
+body { overscroll-behavior:none; }
+button { font:inherit; touch-action:manipulation; }
+#viewport { container-type:size; min-width:0; }
+#game-canvas { width:min(100cqw,150cqh,960px); height:auto; aspect-ratio:3/2; border:none; }
+#obj-hud {
+  position:static; display:grid; grid-template-columns:1fr 1fr;
+  width:min(100%,620px); max-width:none; margin:0 auto; border:none;
+  font-size:clamp(10px,2.7vw,13px); flex:none; padding:6px; gap:2px 6px;
+}
+#hint { text-align:center; font-size:clamp(10px,2.8vw,13px); color:var(--gold); padding:7px 2px; flex:none; white-space:pre; }
+#toast { width:max-content; top:60%; bottom:auto; z-index:27; font-size:clamp(11px,2.8vw,14px); }
+#viewport:has(#fuse-modal.active) #toast, #viewport:has(#bake-modal.active) #toast { display:none; }
+#clue { font-size:12px; margin-top:8px; color:var(--gold); }
+#fuse-cancel-btn { min-height:32px; }
+.fuse-btn { font-size:11px; padding:12px 2px; }
+.fuse-btn.green { background:#128043; }
+.fuse-btn.gold { background:var(--gold); color:#261603; }
+.overlay { position:fixed; justify-content:flex-start; background:radial-gradient(ellipse at top,#162d4c,#070d1c 75%); padding:14px; }
+.card { flex:none; margin:auto; padding:16px; max-width:520px; background:#111d34; }
+.sky svg { display:block; }
+.sky { position:relative; background:linear-gradient(#0e2040,#3f70a3); border-radius:4px; }
+.card h1 { position:absolute; left:44%; top:46%; width:80%; transform:translate(-50%,-50%); font-size:clamp(23px,7vw,42px); letter-spacing:1px; font-weight:1000; text-shadow:0 3px #943d20,0 5px #10203b; }
+h2 { font-size:clamp(15px,4vw,20px); color:#fff; margin:14px 0 8px; }
+b { color:var(--gold); }
+.brief-grid { line-height:1.4; font-size:12px; }
+.brief-item { background:#0a1529; border-color:#304464; }
+.brief-item strong { margin-bottom:4px; font-size:11px; }
+.primary-btn { font:bold 16px monospace; box-shadow:0 3px #17613a; }
+#control-deck { padding:6px max(6px,3vw); height:154px; padding-bottom:calc(6px + env(safe-area-inset-bottom)); height:calc(154px + env(safe-area-inset-bottom)); }
+.dpad { grid-template-rows:repeat(3,44px); grid-template-columns:repeat(3,44px); }
+#mute-btn { min-height:32px; }
+@media(max-width:500px) {
+  #seed-val { display:none; }
+  #hud-bar { height:40px; gap:3px; padding:0 6px; font-size:11px; }
+  #hud-bar .stats {gap:5px;}
+  #hud-bar .room-tag {font-size:10px; padding:3px;}
+  .card {padding:11px;}
+  .brief-grid { font-size:11px; gap:6px; margin:10px 0; }
+  .brief-item {padding:6px;}
+  .action-cluster { gap:7px; }
+  .act-btn {width:60px;height:60px;}
+}
+@media(max-width:355px) {
+  #hud-bar .brand { display:none; }
+  #obj-hud {font-size:9px;}
+  .card p {font-size:11px;}
+  .overlay {padding:7px;}
+}
+@media(orientation:landscape) and (max-height:550px) {
+  #hud-bar { height:34px; }
+  #obj-hud { font-size:10px; padding:1px; max-width:380px; }
+  #viewport {margin:0 23vw;}
+  #control-deck {position:fixed; top:50%; transform:translateY(-50%); width:100%; justify-content:space-between; gap:0; pointer-events:none; padding:0 1vw; background:none; border:0;}
+  .dpad,.action-cluster {pointer-events:auto;}
+  .dpad {grid-template-rows:repeat(3,min(7vw,48px));grid-template-columns:repeat(3,min(7vw,48px)); gap:2px;}
+  .action-cluster { flex-direction:column; gap:10px; width:21vw; }
+  .act-btn { width:56px; height:56px; }
+  #hint {font-size:11px;padding:4px 0;}
+  #bake-modal,#fuse-modal { width:min(260px,98%); padding:6px; max-height:100%; overflow:auto; }
+  .card { max-width:640px; padding:10px; }
+  .sky svg {display:none;} .sky h1 {font-size:16px;position:static;width:auto;transform:none;text-shadow:none;}
+  .brief-grid { grid-template-columns:repeat(4,1fr); font-size:10px; margin:6px 0; }
+  .brief-item { padding:5px; }
+  h2 { margin:2px; }
+  .card p { margin:4px 0; font-size:11px; }
+  #win-canvas { max-width:300px; }
+}
+.rotate-tip { display:none; }
+@media (orientation:portrait) and (max-width:1024px) {
+  .rotate-tip {display:block; font-size:clamp(10px,2.9vw,13px); color:#93dbff; margin:7px 0;}
+}
+@media (orientation:landscape) and (max-height:550px) {
+  #viewport {margin:0 min(23vw,158px);}
+  .action-cluster {width:min(21vw,140px);}
+  #control-deck {padding:0 max(1vw,env(safe-area-inset-left));}
+  #game-canvas {width:min(100cqw,150cqh);}
+  #toast {top:auto;bottom:0; padding:4px 6px;}
+  #obj-hud {max-width:420px;}
+  #hud-bar {padding:0 max(10px,env(safe-area-inset-left));}
+  .card p br {display:none;}
+  #start-overlay .card { position:relative; }
+  #start-overlay .card p:last-of-type {margin-bottom:6px !important;}
+  #start-overlay .primary-btn {padding:8px;}
+  #start-overlay .sky {background:transparent;}
+  #start-overlay h2 {font-size:15px;}
+  #start-overlay .brief-item {font-size:10px;}
+  #start-overlay .brief-item strong {font-size:10px;}
+  .card p {line-height:1.25;}
+  .overlay {padding:6px;}
+}
+@media (orientation:landscape) and (max-height:340px) {
+  #start-overlay .card p:last-of-type {display:none;}
+  #start-overlay .card {padding:6px;}
+  #start-overlay .brief-grid {margin:4px 0;}
+  #win-canvas {max-width:230px;}
+}

@@ -1,0 +1,3 @@
+[build]
+  command = "node build.cjs && node tests/game.cjs"
+  publish = "public"

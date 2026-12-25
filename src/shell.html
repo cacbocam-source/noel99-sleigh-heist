@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="NOEL '99 — A nostalgic 8-bit Christmas Eve multi-room puzzle and arcade game." />
+<meta name="theme-color" content="#0b0e14" />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="icon" href="data:," />
+<title>NOEL '99 — The Midnight Sleigh Heist</title>
+<style>
+/* STYLES */
+</style>
+</head>
+<body>
+
+  <div id="hud-bar">
+    <div class="brand">NOEL '99</div>
+    <div class="room-tag" id="room-label">LIVING ROOM</div>
+    <div class="stats">
+      <span id="seed-val">SEED: ---</span>
+      <span id="timer-val">00.0s</span>
+      <button id="music-btn" type="button" aria-label="Silent Night music" aria-pressed="true">♫ ON</button>
+      <button id="mute-btn" type="button" aria-label="Sound effects" aria-pressed="true">SFX ON</button>
+    </div>
+  </div>
+
+
+    <div id="obj-hud">
+      <div class="obj-item" id="obj-fuse">[ ] BREAKER & BEACON</div>
+      <div class="obj-item" id="obj-cookies">[ ] BAKE & PLATE COOKIES</div>
+      <div class="obj-item" id="obj-parts">[ ] SLEIGH PARTS (0/3)</div>
+      <div class="obj-item" id="obj-deer">[ ] HERD REINDEER (0/3)</div>
+    </div>
+
+  <div id="viewport">
+    <canvas id="game-canvas" width="480" height="320" aria-label="Christmas Eve game"></canvas>
+    <section id="jail" role="dialog" aria-labelledby="jail-heading" hidden>
+      <h2 id="jail-heading">Christmas Morning Jail</h2>
+      <div id="charge">Caught stirring before Christmas morning!</div>
+      <canvas id="cell" width="320" height="108" aria-hidden="true"></canvas>
+      <div id="sentence" role="status"></div>
+      <button id="wish" type="button"></button>
+    </section>
+    <div id="toast" role="status"></div>
+
+    <div id="bake-modal">
+      <div style="font-weight:800;color:#f7c948;font-size:13px;">OVEN TIMER</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Press <strong>STOP</strong> in the GREEN zone!</div>
+      <div id="bake-bar">
+        <div id="bake-zone"></div>
+        <div id="bake-cursor"></div>
+      </div>
+      <button class="primary-btn" id="bake-stop-btn" type="button" style="padding:8px;">STOP OVEN (A / SPACE)</button>
+    </div>
+
+    <div id="fuse-modal">
+      <div style="font-weight:800;color:#63b3ed;font-size:13px;">BREAKER SEQUENCE</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Match the TV clue: <span id="fuse-progress" style="color:#f7c948;font-weight:700;">0/3</span></div>
+      <div id="clue"></div><div class="fuse-btns">
+        <button class="fuse-btn red" data-color="RED" type="button">1 RED</button>
+        <button class="fuse-btn green" data-color="GREEN" type="button">2 GREEN</button>
+        <button class="fuse-btn gold" data-color="GOLD" type="button">3 GOLD</button>
+      </div>
+      <button id="fuse-cancel-btn" type="button" style="background:transparent;border:none;color:#94a3b8;font-size:11px;cursor:pointer;margin-top:4px;">Cancel</button>
+    </div>
+
+  </div>
+    <div id="start-overlay" class="overlay" role="dialog" aria-label="How to play">
+      <div class="card">
+        <div class="sky" aria-hidden="true">
+          <svg viewBox="0 0 240 50" shape-rendering="crispEdges" width="100%">
+            <defs>
+              <path id="pine" d="M0 0h4v4h2v6h3v4H6v2h4v5h3v4H5v5h-6v-5h-8v-4h3v-5h4v-2h-3v-4h3V4h2Z"/>
+              <g id="star" fill="#fff5c1"><path d="M0 -2h1v2h2v1H1v2H0V1h-2V0h2z"/></g>
+            </defs>
+            <path fill="#ffe397" d="M195 4h10v2h3v3h2v10h-2v3h-3v2h-10v-2h-3v-3h-2V9h2V6h3z"/>
+            <use href="#star" x="9" y="12"/><use href="#star" x="66" y="7"/><use href="#star" x="174" y="16"/><use href="#star" x="228" y="5"/>
+            <path fill="#6389be" d="M0 35h26v-6h16v7h30v4h40v-3h36v-3h43v-6h32v4h17v18H0Z"/>
+            <g fill="#0b5058"><use href="#pine" x="16" y="20"/><use href="#pine" x="34" y="10"/><use href="#pine" x="204" y="25"/><use href="#pine" x="222" y="12"/></g>
+            <path fill="#a84832" d="M164 29h29v16h-29z"/><path fill="#e04032" d="M160 30v-4h5v-4h6v-4h14v4h6v4h6v4z"/>
+            <path fill="#ffd66b" d="M168 33h5v6h-5zm15 0h5v6h-5z"/>
+            <path fill="#d4edff" d="M0 38h48v3h42v-2h48v3h62v-4h40v12H0z"/>
+          </svg>
+          <h1>NOEL ’99</h1>
+        </div>
+        <h2>The Midnight Sleigh Heist</h2>
+        <div class="rotate-tip">↻ Turn your phone sideways for a wider view.</div>
+        <p>It’s 11:45 on Christmas Eve. Santa needs your help! <br>Walk up to doors and objects, then press <b>A</b> or <b>E</b>.</p>
+        <div class="brief-grid">
+          <div class="brief-item"><strong>1. BREAKER & BEACON</strong>Read the TV clue. Find the kitchen fuse, fix the breaker and light the yard beacon.</div>
+          <div class="brief-item"><strong>2. COOKIES & MILK</strong>Get dough, stop the oven in the green zone and plate the cookies by the fireplace.</div>
+          <div class="brief-item"><strong>3. SLEIGH PARTS</strong>Dig in the yard for three parts. Throw snowballs with B to freeze gremlins.</div>
+          <div class="brief-item"><strong>4. HERD REINDEER</strong>Head right from the yard. Toss carrots with B inside the green hitch.</div>
+        </div>
+        <p style="font-size:11px;color:#94a3b8;margin-bottom:12px;">
+          Use the on-screen controls or a keyboard. <br>WASD / arrows move · E / Space act · F / Shift toss. <br>Avoid the flashlight. Each Easter egg earns a wish to escape jail.
+        </p>
+        <button id="play-btn" class="primary-btn" type="button">▶  PLAY</button>
+      </div>
+    </div>
+
+    <div id="end-overlay" class="overlay hidden">
+      <div class="card" style="border-color:#4ade80;max-width:520px;padding:12px;">
+        <canvas id="win-canvas" width="440" height="220" style="width:100%;height:auto;border:2px solid #f7c948;border-radius:6px;image-rendering:pixelated;background:#090d1a;"></canvas>
+        <div id="win-stats" style="margin:10px 0;font-size:12px;color:#e2e8f0;line-height:1.5;"></div>
+        <button id="replay-btn" class="primary-btn" type="button">PLAY AGAIN (NEW SEED)</button>
+      </div>
+    </div>
+
+  <div id="hint" role="status">Move close and press A or E to interact.</div>
+  <div id="control-deck">
+    <div class="dpad">
+      <div class="ctrl-btn dpad-up" data-key="ArrowUp">▲</div>
+      <div class="ctrl-btn dpad-left" data-key="ArrowLeft">◀</div>
+      <div class="ctrl-btn dpad-mid"></div>
+      <div class="ctrl-btn dpad-right" data-key="ArrowRight">▶</div>
+      <div class="ctrl-btn dpad-down" data-key="ArrowDown">▼</div>
+    </div>
+    <div class="action-cluster">
+      <div class="ctrl-btn act-btn act-b" data-action="B">B<span class="act-sub">TOSS</span></div>
+      <div class="ctrl-btn act-btn act-a" data-action="A">A<span class="act-sub">ACT</span></div>
+    </div>
+  </div>
+
+<script>
+/* GAME */
+</script>
+</body>
+</html>
