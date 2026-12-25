@@ -2,6 +2,8 @@
 
 [Play on Netlify](https://noel99-sleigh-heist.netlify.app/)
 
+The illustrated cartridge cover stays up for seven seconds. Seven pixel presents light up, then the gift opens into a starfield and the flight takes you to the menu. Tap **Skip intro** or press Escape, Enter or Space to go directly to the briefing. The game timer and music start when you choose Play. Reduced motion keeps the wrapping countdown and replaces the flight with a fade.
+
 Turn your phone sideways. Walk through marked exits with the directional pad, arrow keys or WASD. Tap A or press E or Space to interact. Use B, F or Shift to throw snowballs or carrots.
 
 ## Christmas Eve
@@ -29,6 +31,6 @@ node build.cjs
 node tests/game.cjs
 ```
 
-Edit the sources in `src/` and rebuild. The generated `public/index.html` opens offline. The game uses a single animation loop. Travel, patrols and weather are in `travel.js`, room graphics in `interiors.js` and `winter.js`, and the flight console in `sleigh.js`. The Node tests run all 900 seeds with a simulated browser and verify movement, capture, both escapes, early boarding, flight, replay and audio controls.
+Edit the sources in `src/` and rebuild. The generated `public/index.html` opens offline. The game uses a single animation loop. The opening in `intro.js` uses original artwork embedded from `cover.webp`, with the progress sprites in `markers.js` and the animated box in `gift.js`. Travel, patrols and weather are in `travel.js`, room graphics in `interiors.js` and `winter.js`, and the flight console in `sleigh.js`. The Node tests run all 900 seeds with a simulated browser and verify movement, capture, both escapes, early boarding, flight, replay and audio controls.
 
 Netlify builds from `main`, tests before publishing and serves only `public/`. Anyone with the link can play. Best times stay in the browser.

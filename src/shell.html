@@ -13,6 +13,20 @@
 </style>
 </head>
 <body>
+  <section id="intro" role="dialog" aria-label="NOEL ’99 opening">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div id="packaging">
+      <div id="sleeve">
+        <img id="cover" alt="NOEL ’99 — The Midnight Sleigh Heist, North Pole Edition. A child races over snowy rooftops with a present as two flashlights sweep below." src="data:image/webp;base64,COVER_WEBP" fetchpriority="high">
+      </div>
+      <div id="wrapping" role="progressbar" aria-label="Wrapping your gift" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+        Wrapping your gift
+        <canvas id="parcels" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <button type="button" id="skip">Skip intro ▸</button>
+  </section>
+  <div id="game" inert>
 
   <div id="hud-bar">
     <div class="brand">NOEL '99</div>
@@ -130,6 +144,7 @@
     </div>
   </div>
 
+  </div>
 <script>
 /* GAME */
 </script>

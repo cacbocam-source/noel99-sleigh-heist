@@ -19,6 +19,10 @@ const all=q=>q==='.fuse-btn'?fuse:q==='[data-key]'?controls:q==='[data-action]'?
 const document={...el(),body:el(),getElementById:get,querySelectorAll:all,querySelector:q=>q[0]==='#'?get(q.slice(1)):all(q)[0],hidden:false,visibilityState:'visible'};
 document.activeElement=document.body;
 const window=el();
+get('cover').complete=true;
+get('cover').naturalWidth=960;
+get('parcels').clientWidth=320;get('parcels').clientHeight=40;
+get('stars').clientWidth=390;get('stars').clientHeight=844;
 let frame,now=0,seed=100;
 let starts=0,stops=0,rendered=null;
 window.AudioContext=class {
@@ -36,12 +40,46 @@ window.AudioContext=class {
 const rng=Object.create(Math);rng.random=()=> (seed-100+0.2)/900;
 const runtime={window,document,console,requestAnimationFrame:fn=>frame=fn,setTimeout:noop,clearTimeout:noop,localStorage:{getItem(){throw Error('Storage denied')}},performance:{now:()=>now},Math:rng,navigator:{},location:{search:''},URLSearchParams,matchMedia:()=>({matches:false,addEventListener:noop})};
 window.window=window;window.document=document;
-const source=js.replace(/\}\)\(\);\s*$/, 'globalThis.read=()=>({sleigh,walkThrough,inBeam,jail,state,running,won,elapsed,penalty,bonus,activeKeys,currentSeedCode,update,render,renderWinScene});})();');
+const source=js.replace(/\}\)\(\);\s*$/, 'globalThis.read=()=>({intro,sleigh,walkThrough,inBeam,jail,state,running,won,elapsed,penalty,bonus,activeKeys,currentSeedCode,update,render,renderWinScene});})();');
 vm.runInNewContext(source,runtime,{filename:file});
 const read=runtime.read,down=(key,repeat=false)=>window.fire('keydown',{key,repeat,target:document.body}),up=key=>window.fire('keyup',{key,target:document.body}),press=k=>{down(k);up(k)};
 const tap=btn=>{btn.fire('pointerdown',{pointerId:1});btn.fire('pointerup',{pointerId:1})};
 const act=()=>seed%2?press('e'):tap(actions[0]);
 const toss=()=>seed%2?press('f'):tap(actions[1]);
+// Cover, visibility pause, untying, lid, warp, and a clean handoff to Play.
+assert.match(html,/src="data:image\/webp;base64,UklGR/);
+let boxes=[];
+get('wrapping').setAttribute=(name,value)=>{if(name==='aria-valuenow')boxes.push(Number(value))};
+frame(0);frame(100);frame(1200);frame(2400);frame(3999);
+assert(read().intro.active && !read().running);
+document.hidden=true;document.fire('visibilitychange');frame(4050);
+document.hidden=false;document.fire('visibilitychange');frame(9000);
+frame(9500);frame(10500);frame(12000);
+assert.deepEqual(boxes,[0,1,2,3,4,5,6,7]);
+assert(!get('packaging').hidden && read().intro.active);
+frame(12001);
+get('stars').clientWidth=844;get('stars').clientHeight=390;
+for(let i=1;i<=49;i++)frame(12001+i*100);
+assert(get('packaging').hidden && read().intro.active && !read().running && starts===0);
+frame(17001);
+assert(get('intro').hidden && !read().intro.active && !read().running);
+for (const skip of ['Enter',' ','Escape','button','reduce']){
+  const freshWindow=el(), freshDoc={...document,...el()};
+  const nodes={};
+  freshDoc.getElementById=id=>nodes[id]??=el({},id);
+  let next;
+  const copy={...runtime,document:freshDoc,window:freshWindow,requestAnimationFrame:fn=>next=fn};
+  freshWindow.matchMedia=()=>({matches:skip==='reduce'});
+  vm.runInNewContext(source,copy);
+  Object.assign(nodes.cover,{complete:true,naturalWidth:960});
+  for(const id of ['parcels','stars'])Object.assign(nodes[id],{clientWidth:320,clientHeight:256});
+  next(0);next(7777);
+  if(skip==='reduce'){next(10000);next(12000)}
+  else if(skip==='button')nodes.skip.click();
+  else freshWindow.fire('keydown',{key:skip,target:freshDoc.body});
+  assert(!copy.read().intro.active && nodes.intro.hidden && !copy.read().running);
+}
+now=17001;
 get('mute-btn').click();
 frame(now+=16);
 const total=Number(process.argv[3]||900);
